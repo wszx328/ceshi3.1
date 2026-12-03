@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>R∞MBTI 测测你的人格像谁</title>
+<link rel="stylesheet" href="game-style.css">
+</head>
+<body>
+
+<!-- R∞M Logo 水印背景 -->
+<div class="logo-watermark">R∞M</div>
+
+<!-- 顶部常驻 R∞M 标志 -->
+<div id="top-safe-bar">
+  <div class="top-logo">R<span class="infinity">∞</span>M</div>
+</div>
+
+<!-- ============ 首页 ============ -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-bg-noise"></div>
+  <div class="intro-logo">R<span class="infinity">∞</span>M</div>
+  <div class="intro-sub">每个人心中都有一间未曾打开的客房。在漫长的旅途中，你将以何种身份推开那扇门?</div>
+
+  <div class="intro-actions">
+    <button class="btn-primary" id="btn-start">办理入住</button>
+  </div>
+  <div class="intro-grid">
+    <button class="btn-ghost" id="btn-album-intro">结果图鉴</button>
+    <button class="btn-ghost hidden" id="btn-rank-intro">排行榜</button>
+    <button class="btn-ghost hidden" id="btn-reward-intro">赞赏</button>
+    <button class="btn-ghost" id="btn-points-help-intro">积分说明</button>
+  </div>
+  <div class="intro-points">
+    <span class="intro-points-label">我的积分</span>
+    <span class="intro-points-value" id="points-value">0</span>
+    <button class="btn-ghost btn-sm" id="btn-checkin">签到</button>
+  </div>
+  <div class="intro-footer">R∞MBTI · 测测你的人格像谁</div>
+</div>
+
+<!-- ============ 办理入住弹窗 ============ -->
+<div class="dialog-mask hidden" id="checkin-modal">
+  <div class="dialog-box">
+    <div class="dialog-text" id="checkin-text">系统提示：检测到当前访客未持有房卡。是否切换至内部评估通道?</div>
+    <div class="dialog-actions">
+      <button class="btn-ghost" id="checkin-no">否</button>
+      <button class="btn-primary" id="checkin-yes">是</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RIKI 开场白（过渡页） ============ -->
+<div id="screen-riki-intro" class="screen hidden">
+  <div class="riki-box">
+    <div class="riki-text" id="riki-typewriter"></div>
+    <button class="btn-primary hidden" id="btn-riki-ok">我明白了</button>
+  </div>
+</div>
+
+<!-- ============ 答题页 ============ -->
+<div id="screen-quiz" class="screen hidden">
+  <div class="quiz-header">
+    <div class="quiz-logo" id="quiz-logo">R<span class="infinity">∞</span>M</div>
+    <div class="quiz-progress">
+      <span id="quiz-count">1 / 16</span>
+    </div>
+  </div>
+  <div class="quiz-progressbar"><div id="quiz-progress-fill"></div></div>
+
+  <div class="quiz-body" id="quiz-body">
+    <div class="quiz-note hidden" id="quiz-note"></div>
+    <div class="quiz-title" id="quiz-title"></div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <button class="quiz-skip" id="quiz-skip">跳过此题</button>
+  </div>
+</div>
+
+<!-- ============ 结果页 ============ -->
+<div id="screen-result" class="screen hidden">
+  <div class="result-bg-noise"></div>
+
+  <!-- 结果主卡：头像 + 名字 + 拼字区 -->
+  <div class="result-card" id="result-card">
+    <div class="char-label">你的人格像：</div>
+    <div class="char-avatar" id="char-avatar"></div>
+    <!-- 拼字区 -->
+    <div class="spell-area" id="spell-area">
+      <div class="spell-question" id="spell-question">TA的名字是？</div>
+      <div class="spell-tip" id="spell-tip">先拼出 TA 的名字，再拼出 TA 的样貌，两项都完成才能收录进图鉴。</div>
+      <div class="spell-line" id="spell-line"></div>
+      <div class="spell-chars" id="spell-chars"></div>
+      <div class="spell-actions" id="spell-actions">
+        <button class="btn-ghost btn-sm" id="btn-spell-clear">清空</button>
+      </div>
+    </div>
+    <div class="spell-success hidden" id="spell-success">
+      <div class="spell-success-text" id="spell-success-text">✓ 成功收录进图鉴！</div>
+    </div>
+    <!-- DIY 入口：头像+名字都解锁后显示 -->
+    <div class="diy-entry hidden" id="diy-entry">
+      <button class="btn-gold" id="btn-diy">🎨 DIY</button>
+    </div>
+  </div>
+
+  <!-- 收集进度 -->
+  <div class="collect-progress" id="collect-progress">已收集 0 / 100</div>
+
+  <!-- 底部按钮 -->
+  <div class="result-actions">
+    <button class="btn-primary" id="btn-share-note">下载战报图</button>
+    <button class="btn-primary hidden" id="btn-share-comment">发评论</button>
+    <div class="result-grid">
+      <button class="btn-primary" id="btn-album-result">结果图鉴</button>
+      <button class="btn-primary" id="btn-retest">再测一次</button>
+      <button class="btn-primary" id="btn-reroll">重新随机</button>
+      <button class="btn-primary hidden" id="btn-reward-result">赞赏</button>
+    </div>
+    <button class="btn-primary" id="btn-home">返回首页</button>
+    <!-- 真实人格测试入口（引流付费版） -->
+    <div class="real-test-hint">好了，逗你的——刚才那 16 道题 压根没算分。想知道你真正的 R∞MBTI 人格，来下面这个真正的暗黑测试吧。</div>
+    <button class="btn-gold" id="btn-real-test">R∞MBTI测试</button>
+  </div>
+</div>
+
+<!-- ============ 图鉴页 ============ -->
+<div id="screen-album" class="screen hidden">
+  <div class="album-header">结果图鉴</div>
+  <div class="album-subtitle">已收录 <span id="album-count">0</span> / 100 · 我的积分 <span id="album-points">0</span></div>
+  <div class="album-tip">点击已收录角色看大图 · 点击未解锁角色可积分解锁</div>
+  <div class="album-grid" id="album-grid"></div>
+  <button class="btn-ghost album-back" id="btn-album-back">返回</button>
+</div>
+
+<!-- 角色大图弹窗（图鉴里点击已收录角色） -->
+<div class="dialog-mask hidden" id="album-detail-modal">
+  <div class="dialog-box album-detail-box">
+    <div class="album-detail-img" id="album-detail-img"></div>
+    <div class="album-detail-name" id="album-detail-name"></div>
+    <div class="dialog-actions" style="margin-top:16px;">
+      <button class="btn-ghost" id="btn-album-detail-save">下载图片</button>
+      <button class="btn-primary" id="btn-album-detail-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DIY 头像页 ============ -->
+<div id="screen-diy" class="screen hidden">
+  <div class="diy-header">
+    <button class="btn-ghost btn-sm" id="btn-diy-close">返回</button>
+    <span class="diy-title">DIY</span>
+    <span class="diy-title-spacer"></span>
+  </div>
+  <div class="diy-hint" id="diy-mode-hint">当前：画笔</div>
+
+  <!-- 画布 -->
+  <div class="diy-canvas-wrap" id="diy-canvas-wrap">
+    <canvas id="diy-canvas"></canvas>
+  </div>
+
+  <!-- 保存按钮：头像下方 -->
+  <div class="diy-save-row">
+    <button class="btn-primary" id="btn-diy-save">保存</button>
+  </div>
+
+  <!-- 选中贴纸的操作按钮 -->
+  <div class="diy-tools hidden" id="diy-tools">
+    <button class="btn-ghost btn-sm" id="btn-diy-scale-up">放大</button>
+    <button class="btn-ghost btn-sm" id="btn-diy-scale-down">缩小</button>
+    <button class="btn-ghost btn-sm" id="btn-diy-rotate">旋转</button>
+    <button class="btn-ghost btn-sm" id="btn-diy-delete">删除</button>
+  </div>
+
+  <!-- 调色板（选中贴纸时显示） -->
+  <div class="diy-palette hidden" id="diy-palette-bar">
+    <div class="diy-palette-label">调色板（改色需购买）</div>
+    <div class="diy-palette-colors" id="diy-palette-colors"></div>
+  </div>
+
+  <!-- 贴纸栏 -->
+  <div class="diy-section-label">装饰贴纸</div>
+  <div class="diy-bar-row">
+    <button class="tray-arrow tray-arrow-left hidden" id="btn-sticker-left" aria-label="向左翻页">‹</button>
+    <div class="diy-stickers-bar" id="diy-stickers-bar"></div>
+    <button class="tray-arrow tray-arrow-right hidden" id="btn-sticker-right" aria-label="向右翻页">›</button>
+  </div>
+
+  <!-- 画笔栏 -->
+  <div class="diy-section-label">画笔</div>
+  <div class="diy-bar-row">
+    <button class="tray-arrow tray-arrow-left hidden" id="btn-brush-left" aria-label="向左翻页">‹</button>
+    <div class="diy-brushes-bar" id="diy-brushes-bar"></div>
+    <button class="tray-arrow tray-arrow-right hidden" id="btn-brush-right" aria-label="向右翻页">›</button>
+  </div>
+
+  <div class="diy-actions">
+    <button class="btn-ghost" id="btn-diy-clear">清空</button>
+  </div>
+</div>
+
+<!-- ============ 商城弹窗 ============ -->
+<div class="dialog-mask hidden" id="shop-modal">
+  <div class="dialog-box shop-box">
+    <div class="unlock-title" id="shop-title">购买</div>
+    <div class="shop-icon" id="shop-icon"></div>
+    <div class="dialog-text" id="shop-desc"></div>
+    <div class="unlock-cost-line">
+      消耗 <span class="unlock-cost" id="shop-price">0</span> 积分（现有 <span id="shop-have">0</span>）
+    </div>
+    <div class="dialog-actions">
+      <button class="btn-ghost" id="shop-close">取消</button>
+      <button class="btn-primary" id="shop-buy">购买</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 调色板结算弹窗 ============ -->
+<div class="dialog-mask hidden" id="palette-settle-modal">
+  <div class="dialog-box">
+    <div class="unlock-title">购买调色板改色？</div>
+    <div class="dialog-text">
+      你有 <span id="palette-settle-count">1</span> 种贴纸改过色。
+      购买调色板（<span id="palette-settle-cost">30</span> 积分）可永久保存改色；不购买则还原原色保存。
+    </div>
+    <div class="dialog-actions">
+      <button class="btn-ghost" id="palette-settle-no">不购买</button>
+      <button class="btn-primary" id="palette-settle-yes">购买保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 积分说明弹窗 ============ -->
+<div class="dialog-mask hidden" id="points-help-modal">
+  <div class="dialog-box points-help-box">
+    <div class="unlock-title">积分说明</div>
+    <div class="points-help-text" id="points-help-text"></div>
+    <div class="dialog-actions">
+      <button class="btn-primary" id="btn-points-help-close">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 重新随机确认弹窗 ============ -->
+<div class="dialog-mask hidden" id="reroll-modal">
+  <div class="dialog-box">
+    <div class="unlock-title">重新随机</div>
+    <div class="dialog-text" id="reroll-text">重新随机会扣除 15 积分，是否继续？</div>
+    <div class="dialog-actions">
+      <button class="btn-ghost" id="reroll-no">否</button>
+      <button class="btn-primary" id="reroll-yes">是</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ 排行榜页 ============ -->
+<div id="screen-rank" class="screen hidden">
+  <div class="rank-header">收集榜</div>
+  <div class="rank-subtitle">收集的角色越多，排名越高</div>
+  <div class="rank-tabs hidden" id="rank-tabs">
+    <button class="rank-tab active" data-period="all">总榜</button>
+    <button class="rank-tab" data-period="month">月榜</button>
+    <button class="rank-tab" data-period="week">周榜</button>
+    <button class="rank-tab" data-period="day">日榜</button>
+  </div>
+  <div class="rank-list" id="rank-list"></div>
+  <div class="rank-mybar" id="rank-mybar"></div>
+  <button class="btn-ghost rank-back" id="btn-rank-back">返回</button>
+</div>
+
+<!-- 通用遮罩/弹层 -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- 积分解锁图鉴弹窗 -->
+<div class="dialog-mask hidden" id="unlock-modal">
+  <div class="dialog-box unlock-box">
+    <div class="unlock-title">解锁这个角色</div>
+    <div class="unlock-avatar" id="unlock-avatar"></div>
+    <div class="unlock-cost-line">
+      消耗 <span class="unlock-cost" id="unlock-cost">30</span> 积分（现有 <span id="unlock-have">0</span>）
+    </div>
+    <div class="unlock-spell-tip">拼出 TA 的名字，才能解锁收录</div>
+    <div class="spell-line" id="unlock-line"></div>
+    <div class="spell-chars" id="unlock-chars"></div>
+    <div class="spell-actions">
+      <button class="btn-ghost btn-sm" id="unlock-clear">清空</button>
+      <button class="btn-ghost btn-sm" id="unlock-close">取消</button>
+    </div>
+    <div class="spell-success hidden" id="unlock-success">
+      <div class="spell-success-text">✓ 已解锁 <span id="unlock-success-name"></span>！</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 拼图页 ============ -->
+<div id="screen-puzzle" class="screen hidden">
+  <div class="puzzle-header">
+    <button class="btn-ghost btn-sm" id="btn-puzzle-close">关闭</button>
+    <span class="puzzle-title">拼出 TA 的样貌</span>
+    <button class="btn-ghost btn-sm" id="btn-puzzle-help">说明</button>
+  </div>
+  <div class="puzzle-progress-line">已拼对 <span id="puzzle-progress">0 / 36</span> 片</div>
+  <div class="puzzle-board" id="puzzle-board"></div>
+  <div class="puzzle-actions">
+    <button class="btn-ghost btn-sm" id="btn-puzzle-preview">看原图提示</button>
+  </div>
+  <div class="puzzle-tray-wrap">
+    <button class="tray-arrow tray-arrow-left hidden" id="btn-tray-left" aria-label="向左翻页">‹</button>
+    <div class="puzzle-tray" id="puzzle-tray"></div>
+    <button class="tray-arrow tray-arrow-right hidden" id="btn-tray-right" aria-label="向右翻页">›</button>
+  </div>
+  <div class="puzzle-tip">拖动碎片到画布上，拼对位置会自动吸附</div>
+</div>
+
+<!-- 头像操作弹窗（结果页点头像） -->
+<div class="dialog-mask hidden" id="avatar-action-modal">
+  <div class="dialog-box">
+    <div class="unlock-title">解锁 TA 的样貌</div>
+    <div class="dialog-text">拼出拼图，或直接用积分解锁头像。</div>
+    <div class="dialog-actions">
+      <button class="btn-primary" id="btn-avatar-puzzle">拼图解锁</button>
+      <button class="btn-ghost" id="btn-avatar-unlock">积分解锁</button>
+    </div>
+    <button class="btn-ghost btn-sm" id="btn-avatar-action-close" style="margin-top:14px;">取消</button>
+  </div>
+</div>
+
+<!-- 原图预览弹窗 -->
+<div class="dialog-mask hidden" id="puzzle-preview-modal">
+  <div class="dialog-box">
+    <div class="unlock-title">原图提示</div>
+    <div class="puzzle-preview-img" id="puzzle-preview-img"></div>
+    <div class="dialog-actions" style="margin-top:16px;">
+      <button class="btn-ghost" id="btn-preview-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 拼图说明弹窗 -->
+<div class="dialog-mask hidden" id="puzzle-help-modal">
+  <div class="dialog-box">
+    <div class="unlock-title">怎么拼图</div>
+    <div class="dialog-text" style="text-align:left; font-size:14px; line-height:2;">
+      1. 从下方托盘把碎片拖到画布上<br>
+      2. 碎片保持原始方向，不用旋转<br>
+      3. 拼对位置会自动吸附固定，拼错可继续移动<br>
+      4. 全部拼对就能看到 TA 的样貌
+    </div>
+    <div class="dialog-actions">
+      <button class="btn-primary" id="btn-puzzle-help-close">知道了</button>
+    </div>
+  </div>
+</div>
+
+<script src="avatars-data.js"></script>
+<script src="stickers-data.js"></script>
+<script src="game-data.js"></script>
+<script src="game-audio.js"></script>
+<script src="game-web.js"></script>
+<script src="game-puzzle.js"></script>
+<script src="game-diy.js"></script>
+<script src="game-main.js"></script>
+</body>
+</html>
